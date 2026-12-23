@@ -1,0 +1,15 @@
+{
+ "appId": "com.poddars.studio",
+ "appName": "Poddars Studio",
+ "webDir": "www",
+ "backgroundColor": "#000000",
+ "android": {
+  "allowMixedContent": false
+ },
+ "plugins": {
+  "SystemBars": {
+   "style": "DARK",
+   "insetsHandling": "css"
+  }
+ }
+}
