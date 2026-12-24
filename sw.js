@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone, so it still opens when the PC's address has changed and can look up the new one.
-const C = 'studio-22', F = ['./', 'preact.js', 'jsqr.js', 'app.webmanifest', 'icon.png', 'fonts/display.woff2', 'fonts/text.woff2'];
+const C = 'studio-23', F = ['./', 'preact.js', 'jsqr.js', 'app.webmanifest', 'icon.png', 'fonts/display.woff2', 'fonts/text.woff2'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(F))); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
