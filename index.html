@@ -164,13 +164,27 @@ dialog{border:0;padding:0;background:#050508;color:#fff;width:100%;max-width:680
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}.sg .vc{width:auto;animation:rz .45s var(--out) both;animation-delay:calc(var(--i)*22ms)}
 @media (prefers-reduced-motion:reduce){.sg .vc{animation:none}}
 .k3 b .roll{justify-content:center}.k3 b{line-height:1.05}
+
+/* 1.8.1: steadier on phones, and the turning-screen switch */
+.px0{opacity:0!important}img{transition:opacity .35s}
+.amb img{will-change:transform}
+@media (pointer:coarse){.g,.bar,nav,.fab,.lens nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.g{background:linear-gradient(160deg,#ffffff26,#ffffff0a 42%,#ffffff14),#101017f2}nav{background:linear-gradient(160deg,#ffffff26,#ffffff0a 42%,#ffffff14),#101017f2!important}.fab.o{background:linear-gradient(160deg,#ffffff1c,#ffffff08 40%,#ffffff10),#0d0d14}dialog{background:#050508!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sg .vc{box-shadow:none}}
+.ks{display:flex;align-items:center;gap:10px;height:72px;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-left:4px}
+.ks button{display:grid;gap:2px;min-height:52px;align-content:center;padding:0;color:#fff;opacity:.4;transition:opacity .35s,transform .55s var(--spring);transform:scale(.8);transform-origin:100% 50%;text-align:right}.ks button.short{transform-origin:0 50%;text-align:left}.ks button[aria-pressed=true]{opacity:1;transform:none}
+.ks strong{font:900 27px/1 Big}.ks small{font:700 13px/1 Txt;color:#c9c9d4}
+.scn{width:70px;height:72px;display:grid;place-items:center;flex:none;cursor:pointer}
+.scn i{position:relative;display:block;width:68px;height:41px;border-radius:11px;overflow:hidden;background:#fff;box-shadow:0 0 0 3px #fff,0 8px 22px #000a;transition:width .6s var(--spring),height .6s var(--spring),border-radius .4s}.ks.up .scn i{width:37px;height:64px;border-radius:12px}
+.scn:active i{scale:.92}.scn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.scn i:after{content:"";position:absolute;inset:0;background:#0000004d}.scn svg{position:absolute;z-index:1;left:50%;top:50%;width:26px;height:26px;margin:-13px;fill:#fff;filter:drop-shadow(0 1px 3px #000a);transition:rotate .6s var(--spring)}.ks.up .scn svg{rotate:120deg}
+.kt{min-height:72px}
+@media (prefers-reduced-motion:reduce){.ks *,.scn i,img{transition:none!important}}
 .glow{position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;background:radial-gradient(34vmax 30vmax at 20% 22%,#2b50ffc4,transparent 70%),radial-gradient(30vmax 26vmax at 88% 34%,#ff2f9ea3,transparent 70%),radial-gradient(32vmax 28vmax at 30% 80%,#00c2dd80,transparent 70%),#000}
 </style></head><body><div id="app"></div><script src="preact.js"></script>
 <script>
 const { html, render, Component } = htmPreact;
 const G = { waiting: 'Waiting', voice: 'Recording', render: 'Rendering', finish: 'Finishing', failed: 'Stuck', review: 'Needs your OK', ready: 'Ready to post', scheduled: 'Scheduled', live: 'Live', held: 'On hold' };
 const W = { voice: 'Voices', render: 'Pictures', finish: 'Finish' }, STEP = { voice: 'Recording the lines', check: 'Checking the timing', bg: 'Preparing backgrounds', build: 'Mixing the sound', render: 'Drawing the pictures', qa: 'Checking for glitches', shorts: 'Cutting the Shorts', deliver: 'Saving to your output folder' };
-const VER = '1.8.0', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
+const VER = '1.8.1', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
 const CAP = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null, PC = !CAP && ['localhost', '127.0.0.1'].includes(location.hostname), HOSTED = !!CAP || /\.github\.io$/.test(location.hostname);
 const plug = (n) => CAP && (CAP.Plugins[n] || CAP.registerPlugin(n)), DROID = !CAP && HOSTED && /android/i.test(navigator.userAgent), TUN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -205,6 +219,20 @@ const PAL = ['#80dcfe', '#fdc357', '#32f647', '#f91a9f', '#9b8ff0', '#e6300f', '
 let ORDER = []; const tint = (n) => PAL[Math.max(0, ORDER.indexOf(n)) % 20], slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const smooth = (P) => { let p = `M${P[0][0]} ${P[0][1]}`; for (let i = 1; i < P.length; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; p += ` C${m} ${P[i - 1][1]} ${m} ${P[i][1]} ${P[i][0]} ${P[i][1]}`; } return p; };
 // the graph: one line per channel. Slide a finger over it to read any moment, tap a name to light up only that line
+const PICS = {}, WAITQ = [], BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; let picsOn = 0;
+const slot = () => picsOn < 5 ? (picsOn++, Promise.resolve()) : new Promise((r) => WAITQ.push(r)), free = () => { const n = WAITQ.shift(); n ? n() : picsOn--; };
+const grab = (k, url) => PICS[k] = PICS[k] || (async () => {
+  let box = null; try { box = await caches.open('pics'); const h = await box.match('/pics/' + k); if (h) return PICS[k] = URL.createObjectURL(await h.blob()); } catch {}
+  for (let i = 0; i < 40; i++) { await slot(); let b; try { const q = await get(url(), {}, 20000); if (q.status === 404) return PICS[k] = ''; if (q.ok) b = await q.blob(); } catch {} finally { free(); }
+    if (b && b.size) { try { box && box.put('/pics/' + k, new Response(b)); } catch {} return PICS[k] = URL.createObjectURL(b); } await ago(Math.min(20000, 1200 * 1.6 ** i)); }
+  delete PICS[k]; return '';
+})();
+class Pic extends Component {
+  componentWillMount() { this.go(); }
+  go() { const k = this.props.k, h = grab(k, this.props.url); this.was = k; if (typeof h === 'string') this.u = h; else { h.then((u) => { if (this.was === k && !this.off) { this.u = u; this.forceUpdate(); } }); } }
+  componentWillUnmount() { this.off = 1; }
+  render({ k, cls }) { if (k !== this.was) this.go(); return html`<img alt="" class=${(cls || '') + (this.u ? '' : ' px0')} src=${this.u || BLANK}/>`; }
+}
 class Lines extends Component {
   constructor() { super(); this.state = { i: null, sel: null }; }
   move(e) { const b = e.currentTarget.getBoundingClientRect(), n = this.props.at.length; this.setState({ i: Math.max(0, Math.min(n - 1, Math.round((e.clientX - b.left) / b.width * (n - 1)))) }); }
@@ -341,23 +369,23 @@ class Player extends Component {
 }
 
 class App extends Component {
-  constructor() { super(); this.state = { tab: 'now', d: null, err: '', f: 'all', q: '', base: ls.get('base') || '', ex: {}, front: 0, sort: 'new', cs: 'name' }; }
+  constructor() { super(); this.state = { tab: 'now', d: null, err: '', f: 'all', q: '', base: ls.get('base') || '', ex: {}, ...(() => { try { const d = ls.get('key') && !/#./.test(location.hash) && JSON.parse(localStorage.getItem('studio-last')); return d && d.videos && Date.now() / 1000 - d.now < 864e2 ? { d } : {}; } catch { return {}; } })(), front: 0, sort: 'new', cs: 'name' }; }
   put(o) { return new Promise((r) => this.setState(o, r)); }
   say(text, bad, undo) { clearTimeout(this.tt); this.setState({ toast: { text, bad, undo } }); this.tt = setTimeout(() => this.setState({ toast: null }), bad ? 7000 : 4500); }
   async componentDidMount() {
-    window.APP = this; if (this.pair(location.href)) history.replaceState(null, '', location.pathname);
+    window.APP = this; this.last = Date.now(); if (this.pair(location.href)) history.replaceState(null, '', location.pathname);
     const c = new URLSearchParams(location.hash.slice(1)).get('p'); if (c) history.replaceState(null, '', location.pathname);
     if (PC) { try { const p = await (await fetch('/api/pair')).json(); ls.set('key', p.key); ls.set('topic', p.topic); } catch {} this.setState({ base: '' }); }
     if (CAP) this.native(); else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     if (c && !PC) await this.code(c);
-    this.loop(); document.addEventListener('visibilitychange', () => { if (document.hidden) this.left = Date.now(); else { if (Date.now() - (this.left || 0) > 20000) this.setState((s) => ({ wake: (s.wake || 0) + 1 })); this.load(); } }); setInterval(() => this.forceUpdate(), 10000);
+    this.loop(); document.addEventListener('visibilitychange', () => { if (document.hidden) this.left = Date.now(); else { if (Date.now() - (this.left || 0) > 180000) this.setState((s) => ({ wake: (s.wake || 0) + 1 })); this.load(); } }); setInterval(() => this.forceUpdate(), 10000);
   }
   // ---- pairing. The PC shows 8 letters; they unlock the key and address, which wait sealed on ntfy.sh. The QR code is the same 8 letters.
   pair(link) {
     const h = new URLSearchParams((String(link).split('#')[1] || '')), k = h.get('k'); if (!k || k.length < 20) return false;
     const b = h.get('b') || '', o = String(link).split('/#')[0]; this.keep(k, h.get('t') || '', TUN.test(b) ? b : HOSTED && TUN.test(o) ? o : ''); return true;
   }
-  keep(k, t, base) { ls.set('key', k); ls.set('topic', t); ls.set('base', base); this.fail = 0; this.setState({ base, err: '', d: null, again: 0, scanErr: '', fresh: 1 }); }
+  keep(k, t, base) { try { localStorage.removeItem('studio-last'); } catch {} this.sig = ''; ls.set('key', k); ls.set('topic', t); ls.set('base', base); this.fail = 0; this.setState({ base, err: '', d: null, again: 0, scanErr: '', fresh: 1 }); }
   async code(text) {
     const link = String(text).match(/#p=([A-Za-z0-9-]+)/), code = (link ? link[1] : String(text)).toUpperCase().replace(/[^A-Z0-9]/g, ''), no = (scanErr) => { this.setState({ scanErr, wait: 0, err: 'key' }); return false; };
     if (/localhost|127\.0\.0\.1/i.test(text)) return no('That address only works on the PC itself. Type the code the PC shows under +, Pair a phone.');
@@ -416,13 +444,13 @@ class App extends Component {
     const b = { allow: ['Allow', () => U.allow()], ready: ['Install', () => this.install()], tap: ['Install', () => U.confirm().catch(() => open(u.url, '_blank'))], failed: ['Download', () => open(u.url, '_blank')] }[u.at];
     return html`<div class="g upd" role="status"><span><strong>${t[0]}</strong><span class="sub">${t[1]}</span></span>${b && html`<button class="b go" onClick=${b[1]}>${b[0]}</button>`}</div>`;
   }
-  async loop() { for (;;) { if (!document.hidden) await this.load(); await ago(this.state.err ? 5000 : 3000); } }
+  async loop() { for (;;) { if (!document.hidden) await this.load(); await ago(this.fail ? 1800 : 3000); } }
   async load() {
     if (this.state.scan || this.state.wait) return; const key = ls.get('key'); if (!key || this.state.again) return this.setState({ err: 'key' });
     if (HOSTED && !this.state.base) { await this.find(key); if (!this.state.base) return this.setState({ err: 'away' }); }
     try { const r = await get(this.state.base + '/api/state', { headers: { Authorization: 'Bearer ' + key } }, 12000);
-      if (r.status === 401) return this.setState({ err: 'key', d: null, scanErr: 'This phone needs pairing again.' }); if (!r.ok) throw 0; const d = await r.json(); this.fail = 0; this.skew = Date.now() / 1000 - d.now; this.setState({ d, err: '', fresh: 0 }); if (!PC && d.role === 'owner' && (d.people || []).includes(ls.get('who')) && !this.swapped) { this.swapped = 1; this.swap(ls.get('who')); } }
-    catch { this.fail = (this.fail || 0) + 1; if (this.fail > 1) this.setState({ err: 'away' }); if (this.fail % 4 === 2 && !PC) await this.find(key); }
+      if (r.status === 401) { try { localStorage.removeItem('studio-last'); } catch {} this.sig = ''; return this.setState({ err: 'key', d: null, scanErr: 'This phone needs pairing again.' }); } if (!r.ok) throw 0; const tx = await r.text(), d = JSON.parse(tx), sig = JSON.stringify({ ...d, now: 0, beat: 0, pc: 0 }); this.fail = 0; this.last = Date.now(); this.skew = this.last / 1000 - d.now; if (sig === this.sig && this.state.d && !this.state.err) Object.assign(this.state.d, { now: d.now, beat: d.beat, pc: d.pc }); else { this.sig = sig; this.setState({ d, err: '', fresh: 0 }); } if (this.last - (this.kept || 0) > 60000) { this.kept = this.last; try { localStorage.setItem('studio-last', tx); } catch {} } if (!PC && d.role === 'owner' && (d.people || []).includes(ls.get('who')) && !this.swapped) { this.swapped = 1; this.swap(ls.get('who')); } }
+    catch { this.fail = (this.fail || 0) + 1; if (!this.state.err && this.fail > 1 && (!this.state.d || Date.now() - (this.last || 0) > 45000)) this.setState({ err: 'away' }); if (this.fail % 3 === 2 && !PC) await this.find(key); }
   }
   async find(key) {            // the PC's address changed: look up the newest one that is signed with our key
     try { const t = await (await get(`https://ntfy.sh/${ls.get('topic')}/json?poll=1&since=12h`)).text(); let best;
@@ -441,9 +469,9 @@ class App extends Component {
   url(p) { return `${this.state.base}/${p}?t=${this.state.d.media}`; }
   async api(p) { const r = await get(this.state.base + p, { headers: { Authorization: 'Bearer ' + ls.get('key') } }, 15000); if (!r.ok) throw 0; return r.json(); }
   // bigger pieces (the graph, one channel, the posting records) are fetched only when they are on screen
-  need2(k, p, age = 60) { const M = this.M = this.M || {}, m = M[k] = M[k] || {}; if (!m.busy && Date.now() - (m.at || 0) > age * 1000) { m.busy = 1; this.api(p).then((x) => { m.v = x; m.bad = 0; }).catch(() => { m.bad = 1; }).finally(() => { m.at = Date.now(); m.busy = 0; this.forceUpdate(); }); } return m.v; }
-  av(c, cls = '') { const x = this.state.d.yt.channels[c]; return x && x.pic ? html`<img class=${cls} loading="lazy" alt="" src=${`${this.url('pic/' + slug(c))}&v=${x.pic}`} onError=${(e) => { e.target.style.opacity = 0; }}/>` : null; }
-  img(v) { return v && v.full ? html`<img loading="lazy" alt="" src=${this.url('thumb/' + v.id)} onError=${(e) => { e.target.style.opacity = 0; }}/>` : null; }
+  need2(k, p, age = 60) { const M = this.M = this.M || {}, m = M[k] = M[k] || (k === 'lines' ? { v: (() => { try { return JSON.parse(localStorage.getItem('studio-lines')) || undefined; } catch {} })() } : {}); if (!m.busy && Date.now() - (m.at || 0) > age * 1000) { m.busy = 1; this.api(p).then((x) => { m.v = x; m.bad = 0; if (k === 'lines') try { localStorage.setItem('studio-lines', JSON.stringify(x)); } catch {} }).catch(() => { m.bad = 1; }).finally(() => { m.at = Date.now() - (m.bad ? Math.max(0, age * 1000 - 4000) : 0); m.busy = 0; this.forceUpdate(); }); } return m.v; }
+  av(c, cls = '') { const x = this.state.d.yt.channels[c]; return x && x.pic ? html`<${Pic} cls=${cls} k=${`pic/${slug(c)}/${x.pic}`} url=${() => this.url('pic/' + slug(c))}/>` : null; }
+  img(v) { return v && v.full ? html`<${Pic} k=${`thumb/${v.id}/${Math.round(v.updated || 0)}`} url=${() => this.url('thumb/' + v.id)}/>` : null; }
 
   // ---- opening: the picture you touched lifts off, grows into the page, and everything else falls into place behind it
   async open(v, el) {
@@ -486,7 +514,11 @@ class App extends Component {
   per() { return this.state.per || ls.get('per') || 'all'; }
   // Videos and Shorts are never mixed: one switch, the same choice on every page
   kd() { return this.state.kd || ls.get('kd') || 'long'; }
-  kseg(a, b) { const k = this.kd(); return html`<div class="seg ks" role="group" aria-label="Videos or Shorts">${[['long', 'Videos', a], ['short', 'Shorts', b]].map(([x, l, n]) => html`<button aria-pressed=${k === x} onClick=${() => { ls.set('kd', x); this.setState({ kd: x, more: 0, f: 'all', pn: 0, po: null, slot: null, day: null }); }}>${l}${n != null ? html` <b>${short(n)}</b>` : ''}</button>`)}</div>`; }
+kseg(a, b, ch) {
+    const k = this.kd(), sh = k === 'short', d = this.state.d, v = [...d.videos].reverse().find((x) => x.full && (!ch || x.channel === ch)), go = (x) => { if (x === this.kd()) return; ls.set('kd', x); try { navigator.vibrate && navigator.vibrate(9); } catch {} this.setState({ kd: x, more: 0, f: 'all', pn: 0, po: null, slot: null, day: null }); };
+    const side = (x, l, n) => html`<button class=${x} aria-pressed=${k === x} aria-label=${`${l}${n != null ? `, ${n}` : ''}`} onClick=${() => go(x)}><strong>${l}</strong><small>${n != null ? N(n) : '\u00a0'}</small></button>`;
+    return html`<div class=${'ks' + (sh ? ' up' : '')} role="group" aria-label="Videos or Shorts" onPointerDown=${(e) => { this.kx = e.clientX; }} onPointerUp=${(e) => { const m = e.clientX - (this.kx ?? e.clientX); if (Math.abs(m) > 22) go(m > 0 ? 'short' : 'long'); }}>${side('long', 'Videos', a)}<span class="scn" aria-hidden="true" onClick=${() => go(sh ? 'long' : 'short')}><i>${this.img(v)}<svg viewBox="0 0 24 24"><path d="M8.500 6v12l10-6z"/></svg></i></span>${side('short', 'Shorts', b)}</div>`;
+  }
   shortsOf(d, c) { return d.videos.filter((v) => !c || v.channel === c).flatMap((v) => v.shorts.map((x) => { const at = x.post && Date.parse(x.post) / 1000; return { v, x, at, g: at ? at > d.now ? 'scheduled' : 'live' : v.group, t: x.title.replace(/ #shorts$/i, ''), w: x.yt ? d.yt.videos[x.yt] : null }; })); }
   async openShort(o, el) { await this.open(o.v, el); this.play(`short/${o.v.id}/${o.x.n}`); }
   shortCard(o, i) { return html`<button class="vc tall" key=${o.v.id + '/' + o.x.n} data-id=${o.v.id} style=${`${col(o.g === 'held' ? 'waiting' : o.g)};--i:${i % 24}`} onClick=${(e) => this.openShort(o, e.currentTarget)}>${this.img(o.v)}<span class="t"><span>${o.t}</span><span class="tag">${o.g === 'live' ? o.w == null ? 'Live' : pl(o.w, 'view') : o.g === 'scheduled' ? when(o.at).replace('Today, ', '') : G[o.g]}</span></span></button>`; }
@@ -526,8 +558,8 @@ class App extends Component {
     if ((d.people || []).length > 1 && (s.pick || !this.who(d))) return html`<div class="glow"></div>${this.picker(d)}<dialog></dialog>`;
     ORDER = d.posting.names; const n = {}; d.videos.forEach((v) => { n[v.group] = (n[v.group] || 0) + 1; }); const go = (tab, f) => { this.setState({ tab, fab: 0, ...(f ? { f } : {}) }); scrollTo(0, 0); }; this.go = go;
     const v = d.videos.find((x) => x.id === s.v), K = this.line(d), front = tab === 'now' ? K[Math.min(s.front, K.length - 1)] : tab === 'posting' ? this.nextUp(d) : null, amb = (front && front.full ? front : [...d.videos].reverse().find((x) => x.full)) || null, t = TABS.find((x) => x[0] === tab)[1], io = !!s.ex.bar;
-    const st = err ? ['', 'Lost the PC'] : !d.on ? ['', 'Stopped'] : d.paused ? ['mid', 'Paused'] : this.idle(d) ? ['mid', 'No scripts'] : ['on', 'Running'];
-    return html`<div class="amb">${amb && html`<img key=${amb.id} src=${this.url('thumb/' + amb.id)} alt="" onError=${(e) => { e.target.style.opacity = 0; }}/>`}</div>
+    const st = err ? Date.now() - (this.last || 0) > 240000 ? ['', 'Lost the PC'] : ['mid', 'Reconnecting'] : !d.on ? ['', 'Stopped'] : d.paused ? ['mid', 'Paused'] : this.idle(d) ? ['mid', 'No scripts'] : ['on', 'Running'];
+    return html`<div class="amb">${amb && html`<${Pic} key=${amb.id} k=${`thumb/${amb.id}/${Math.round(amb.updated || 0)}`} url=${() => this.url('thumb/' + amb.id)}/>`}</div>
       <div class=${s.fab && !s.v ? 'back' : ''}>
       <header class="g bar"><button aria-expanded=${io ? 'true' : 'false'} aria-label=${`Studio details. ${st[1]}`} onClick=${() => this.toggle('bar')}><img class="logo" src="icon.png" alt=""/><h1><span key=${t}>${t === 'Home' ? 'Poddars Studio' : t}</span></h1><span class="stat"><span class=${'dot ' + st[0]}></span>${st[1]}</span><span class="chev"></span></button>
         <div class="xb"><div><div class="in"><div class="four">${[[d.days[6].n, `of ${d.goal} today`], [d.uploads, 'uploaded'], [d.pc.free != null ? Math.round(d.pc.free) : '?', 'GB free'], [d.pc.cpu != null ? d.pc.cpu + '%' : '?', 'processor']].map(([b, l]) => html`<div><b>${b}</b>${l}</div>`)}</div><p class="sub" style="font-size:14px;margin-top:8px">${err ? `Showing the last update, from ${time(d.now)}.` : `${d.eta ? `The queue is done around ${when(d.now + d.eta).replace('Today, ', '')}.` : 'The queue is empty.'} Newest script arrived ${when(d.scripts).toLowerCase()}.`}</p></div></div></div></header>
@@ -618,7 +650,7 @@ class App extends Component {
       ${x.views != null && html`<div class="ph"><h3 class="cap">Numbers</h3>${this.perSeg()}</div>`}<div class="s four" style="padding:7px 6px">${T.map(([v, t, f]) => html`<div><b>${v == null ? '–' : f(v)}</b>${t}</div>`)}</div>
       ${cv && cv.ch[c] ? html`<section class="s cg"><div class="ct" role="group" aria-label="What the line shows">${[['views', old ? 'New views' : 'Views'], ['subs', old ? 'New subscribers' : 'Subscribers']].map(([k, l]) => html`<button aria-pressed=${w === k} onClick=${() => this.setState({ cw: k })}>${l}</button>`)}</div><${Lines} key=${w + per} solo=${1} at=${cv.at} kind=${cv.kind} rows=${[{ n: c, c: tint(c), v: cv.ch[c][w === 'subs' ? 1 : 0] }]}/></section>` : on && !q ? html`<div class="s" style="height:190px"></div>` : null}
       ${q && q.days.length > 1 && html`<section class="s dy"><h3>Views each day</h3><div>${q.days.map((y) => html`<i title=${`${y.day}: ${N(y.views)}`} style=${`height:${Math.max(2, 100 * y.views / Math.max(1, ...q.days.map((z) => z.views)))}%`}></i>`)}</div><div class="axis"><span>${new Date(q.days[0].day + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span><span>most in a day ${N(Math.max(...q.days.map((z) => z.views)))}</span><span>${new Date(q.days.at(-1).day + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></div></section>`}
-      <div class="ph kt">${this.kseg(big.length || V.length, sm.length || CS.length)}</div>${F.length > 0 && html`<div class="s fx" key=${tk}>${F.map(([v, t, f]) => html`<div><b>${(f || short)(v)}</b><span>${t}</span></div>`)}</div>`}
+      <div class="ph kt">${this.kseg(big.length || V.length, sm.length || CS.length, c)}</div>${F.length > 0 && html`<div class="s fx" key=${tk}>${F.map(([v, t, f]) => html`<div><b>${(f || short)(v)}</b><span>${t}</span></div>`)}</div>`}
       ${TL.length > 0 && html`<h3 class="cap">Most watched ${one}s</h3><section class="s tv">${top.map((v, i) => html`<button key=${v.id} onClick=${(e) => { const o = v.ours && d.videos.find((y) => y.id === v.ours.split('/')[0]); n = v.ours && v.ours.split('/')[1]; o ? n && o.shorts.some((y) => String(y.n) === n) ? this.openShort({ v: o, x: { n } }, e.currentTarget) : this.open(o, e.currentTarget) : window.open('https://youtu.be/' + v.id, '_blank', 'noopener'); }}><em>${i + 1}</em><span><strong>${v.title}</strong><span class="sub">${age(v.at).replace(/^t/, 'T')}. ${pl(v.likes, 'like')}, ${pl(v.comments, 'comment')}.</span><u style=${`width:${100 * v.views / mx}%`}></u></span><b>${short(v.views)}</b></button>`)}${TL.length > 5 && html`<button class="more" onClick=${() => this.toggle('tv')}><span>${this.state.ex.tv ? 'Show less' : `Show ${Math.min(25, TL.length)}`}</span></button>`}</section>`}
       ${part('Where viewers come from', D.src, (k) => SRC[k] || k.toLowerCase().replace(/_/g, ' ').replace(/^./, (z) => z.toUpperCase()))}${part('Countries', D.geo, land)}${part('Watched on', D.dev, (k) => DEV[k] || k)}
       ${x.error && html`<p class="s note"><b>Watch time, revenue and traffic are missing</b>${x.error}.</p>`}
