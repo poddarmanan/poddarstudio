@@ -237,13 +237,19 @@ img.th,.dc img.th,.deck .dc img.th,.vc img.th,.im img.th,.pile img.th{transform:
 
 /* 1.9.6: drawn hosts on the channel cards: the face stays clear of the name */
 .tile img.av{object-position:50% 50%;transform:translate3d(0,-15%,0) scale(1.04)!important}
+
+/* 1.9.7: channels that overtake each other */
+.lr{padding-top:20px;margin-top:-4px;position:relative}.lr button{position:relative}.lr b .roll{justify-content:center}
+.lr .win .ci{animation:wi 1.1s .95s var(--out) both}@keyframes wi{0%{box-shadow:0 0 0 2px #15151b,0 0 0 4.5px var(--k),0 0 0 4.5px var(--k)}100%{box-shadow:0 0 0 2px #15151b,0 0 0 4.5px var(--k),0 0 0 26px #0000}}
+.pas{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 16px;border-radius:99px;background:color-mix(in srgb,var(--k) 26%,#0000);animation:rise .45s .5s var(--out) both}.pas b{font-weight:850}
+@media (prefers-reduced-motion:reduce){.lr .win .ci,.pas{animation:none}}
 .glow{position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;background:radial-gradient(34vmax 30vmax at 20% 22%,#2b50ffc4,transparent 70%),radial-gradient(30vmax 26vmax at 88% 34%,#ff2f9ea3,transparent 70%),radial-gradient(32vmax 28vmax at 30% 80%,#00c2dd80,transparent 70%),#000}
 </style></head><body><div id="app"></div><script src="preact.js"></script>
 <script>
 const { html, render, Component } = htmPreact;
 const G = { waiting: 'Waiting', voice: 'Recording', render: 'Rendering', finish: 'Finishing', failed: 'Stuck', review: 'Needs your OK', ready: 'Ready to post', scheduled: 'Scheduled', live: 'Live', held: 'On hold' };
 const W = { voice: 'Voices', render: 'Pictures', finish: 'Finish' }, STEP = { voice: 'Recording the lines', check: 'Checking the timing', bg: 'Preparing backgrounds', build: 'Mixing the sound', render: 'Drawing the pictures', qa: 'Checking for glitches', shorts: 'Cutting the Shorts', deliver: 'Saving to your output folder' };
-const VER = '1.9.6', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
+const VER = '1.9.7', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
 const CAP = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null, PC = !CAP && ['localhost', '127.0.0.1'].includes(location.hostname), HOSTED = !!CAP || /\.github\.io$/.test(location.hostname);
 const plug = (n) => CAP && (CAP.Plugins[n] || CAP.registerPlugin(n)), DROID = !CAP && HOSTED && /android/i.test(navigator.userAgent), TUN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -407,20 +413,36 @@ class Cast extends Component {
   }
 }
 class Lines extends Component {
-  constructor() { super(); this.state = { i: null, sel: null }; }
+  constructor(p) { super(); let o = null; try { o = JSON.parse(localStorage.getItem('rank' + p.id)); } catch {} const R = this.rank(p); this.state = { i: null, sel: null, ord: o && o.length === R.length && o.every((n) => R.includes(n)) ? o : R }; }
+  // the row of faces is a race: it stands in the order of the numbers it shows, and when one passes another they change places in front of you
+  val(p, x) { const v = LIVE[p.id + x.n]; return v == null ? x.v[x.v.length - 1] : v; }
+  rank(p) { return p.solo ? [] : [...p.rows].sort((a, b) => this.val(p, b) - this.val(p, a)).map((x) => x.n); }
+  componentDidMount() { this.t0 = setTimeout(() => { this.ok = 1; try { localStorage.getItem('rank' + this.props.id) || localStorage.setItem('rank' + this.props.id, JSON.stringify(this.state.ord)); } catch {} this.check(); }, 1300); this.vis = () => document.hidden || setTimeout(() => this.check(), 900); document.addEventListener('visibilitychange', this.vis); }
+  componentWillUnmount() { clearTimeout(this.t0); clearTimeout(this.t1); clearTimeout(this.t2); document.removeEventListener('visibilitychange', this.vis); }
+  componentDidUpdate() { clearTimeout(this.t2); this.t2 = setTimeout(() => this.check(), 250); }
+  check() {
+    if (!this.ok || this.props.solo || this.busy || !this.row || document.hidden || this.state.i != null) return; const V = Object.fromEntries(this.props.rows.map((x) => [x.n, this.val(this.props, x)])), old = this.state.ord.filter((n) => n in V), now = [...old, ...Object.keys(V).filter((n) => !old.includes(n))].sort((a, b) => V[b] - V[a]);
+    if (now.join() === this.state.ord.join()) return; try { localStorage.setItem('rank' + this.props.id, JSON.stringify(now)); } catch {}
+    const up = now.filter((n, i) => old.includes(n) && old.slice(0, old.indexOf(n)).some((m) => now.indexOf(m) > i && V[n] > V[m])), win = up[0], lost = win && old.slice(0, old.indexOf(win)).filter((m) => now.indexOf(m) > now.indexOf(win)).pop(), at = {}; [...this.row.children].forEach((b) => { at[b.dataset.n] = b.offsetLeft; });
+    if (!win) return this.setState({ ord: now }); this.busy = 1;
+    const go = () => this.setState({ ord: now, win, lost, top: now[0] === win }, () => { if (!this.row) { this.busy = 0; return; }
+      [...this.row.children].forEach((b) => { const n = b.dataset.n, dx = at[n] - b.offsetLeft; if (!dx || CALM || !b.animate) return; const w = up.includes(n); b.style.zIndex = n === win ? 3 : w ? 2 : 1; b.animate(w ? [{ transform: `translate(${dx}px,0)` }, { transform: `translate(${dx}px,-13px) scale(1.2)`, offset: .25 }, { transform: 'translate(0,-13px) scale(1.2)', offset: .75 }, { transform: 'none' }] : [{ transform: `translate(${dx}px,0)` }, { transform: `translate(${dx}px,3px) scale(.86)`, offset: .25 }, { transform: 'translate(0,3px) scale(.86)', offset: .75 }, { transform: 'none' }], { duration: 1250, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { b.style.zIndex = ''; }; });
+      this.t1 = setTimeout(() => { this.busy = 0; this.setState({ win: null, lost: null }, () => this.check()); }, 6000); });
+    const b = [...this.row.children].find((x) => x.dataset.n === win), l = b.offsetLeft - this.row.offsetLeft - (this.row.clientWidth - b.offsetWidth) / 2, far = Math.abs(l - this.row.scrollLeft) > this.row.clientWidth * .4 && this.row.scrollWidth > this.row.clientWidth; if (far) this.row.scrollTo({ left: l, behavior: CALM ? 'auto' : 'smooth' }); this.t1 = setTimeout(go, far ? 550 : 0);
+  }
   move(e) { const b = e.currentTarget.getBoundingClientRect(), n = this.props.at.length; this.setState({ i: Math.max(0, Math.min(n - 1, Math.round((e.clientX - b.left) / b.width * (n - 1)))) }); }
-  render({ at, rows, open, kind, pic, solo }, { i, sel }) {
+  render({ at, rows, open, kind, pic, solo, id }, { i, sel, ord, win, lost, top }) {
     const W = 400, H = solo ? 130 : 136, n = at.length; if (n < 2) return html`<p class="sub" style="margin-top:12px;font-size:14px">The ${solo ? 'line starts' : 'lines start'} drawing with the next count, within half an hour.</p>`;
     const R = [...rows].sort((a, b) => b.v[n - 1] - a.v[n - 1]), hi = Math.max(1, ...R.flatMap((x) => x.v)), lo = solo ? Math.min(...R[0].v) : 0, span = Math.max(1, hi - lo), X = (k) => k * W / (n - 1), Y = (v) => H - 5 - (v - lo) / span * (H - 16), on = R.some((x) => x.n === sel) ? sel : null, k = i == null ? n - 1 : i, near = at[n - 1] - at[0] < 2.6 * 86400;
     const lab = (t) => near ? when(t) : new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(at[n - 1] - at[0] > 330 * 86400 ? { year: 'numeric' } : {}) });
     return html`<div class="ln"><div class="lb"><span>${lo > 0 ? `${short(lo)} to ${short(hi)}` : short(hi)}</span><b>${i == null ? '' : solo ? `${N(R[0].v[k])}, ${lab(at[k])}` : lab(at[k])}</b></div>
       <div class="lp" role="img" aria-label=${solo ? `${R[0].n} over time, now ${N(R[0].v[n - 1])}` : `Views of ${R.length} channels over time. The numbers are listed below.`} onPointerDown=${(e) => { e.currentTarget.setPointerCapture(e.pointerId); this.move(e); }} onPointerMove=${(e) => (e.pointerType === 'mouse' || e.buttons) && this.move(e)} onPointerUp=${() => this.setState({ i: null })} onPointerLeave=${() => this.setState({ i: null })} onPointerCancel=${() => this.setState({ i: null })}>
         <svg viewBox=${`0 0 ${W} ${H}`} style=${`height:${H}px`} preserveAspectRatio="none">${[.25, .5, .75, 1].map((q) => html`<path d=${`M0 ${Y(lo + span * q)}H${W}`} stroke="#ffffff1c" stroke-width="1" vector-effect="non-scaling-stroke"/>`)}${solo && html`<path d=${smooth(R[0].v.map((v, j) => [X(j), Y(v)])) + ` L${W} ${H} L0 ${H}Z`} fill=${R[0].c} opacity=".2"/>`}
-          ${[...R].reverse().sort((a, b) => (a.n === on) - (b.n === on)).map((x) => html`<path key=${x.n} class="l1" d=${smooth(x.v.map((v, j) => [X(j), Y(v)]))} fill="none" stroke=${x.c} stroke-width=${x.n === on || solo ? 3.4 : 2} opacity=${on && x.n !== on ? .16 : 1} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)}</svg>
+          ${[...R].reverse().sort((a, b) => (a.n === on) - (b.n === on)).map((x) => html`<path key=${x.n} class="l1" d=${smooth(x.v.map((v, j) => [X(j), Y(v)]))} fill="none" stroke=${x.c} stroke-width=${x.n === on || solo ? 3.4 : x.n === win ? 4.6 : 2} opacity=${on && x.n !== on ? .16 : 1} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)}</svg>
         ${i != null && html`<i class="lx" style=${`left:${100 * k / (n - 1)}%`}></i>`}${(i != null || on || solo ? R.filter((x) => !on || x.n === on) : R.slice(0, 3)).map((x) => html`<i class="ld" key=${x.n} style=${`left:${100 * k / (n - 1)}%;top:${100 * Y(x.v[k]) / H}%;--c:${x.c}`}></i>`)}</div>
       <div class="axis"><span>${lab(at[0])}</span><span>${Date.now() / 1000 - at[n - 1] < 2700 ? 'now' : near ? time(at[n - 1]) : lab(at[n - 1])}</span></div>
-      ${!solo && html`<div class="lr">${R.map((x) => html`<button key=${x.n} aria-pressed=${x.n === on} class=${on && x.n !== on ? 'lo' : ''} style=${`--k:${x.c}`} aria-label=${`${x.n}, ${N(x.v[k])} views`} onClick=${(e) => { const b = e.currentTarget, p = b.parentNode; p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); this.setState({ sel: x.n === on ? null : x.n }); }}><span class="ci">${x.av}</span><b>${short(x.v[k])}</b></button>`)}</div>
-      <div class="lf">${on ? html`<button class="nm" key=${on} onClick=${() => open(on)}><i style=${`background:${R.find((x) => x.n === on).c}`}></i>${on}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : html`<span class="sub">Tap a channel to follow its line</span>`}</div>`}</div>`;
+      ${!solo && html`<div class="lr" ref=${(e) => { this.row = e; }}>${[...R].sort((a, b) => ord.indexOf(a.n) - ord.indexOf(b.n)).map((x) => html`<button key=${x.n} data-n=${x.n} aria-pressed=${x.n === on} class=${(on && x.n !== on ? 'lo' : '') + (x.n === win ? ' win' : '')} style=${`--k:${x.c}`} aria-label=${`${x.n}, ${N(x.v[k])} views`} onClick=${(e) => { const b = e.currentTarget, p = b.parentNode; p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); this.setState({ sel: x.n === on ? null : x.n }); }}><span class="ci">${x.av}</span><b>${i == null ? html`<${Live} id=${id + x.n} n=${x.v[n - 1]} f=${short} on=${() => this.check()}/>` : short(x.v[k])}</b></button>`)}</div>
+      <div class="lf" aria-live="polite">${win && !on ? html`<span class="pas" key=${win + lost} style=${`--k:${R.find((x) => x.n === win).c}`}><b>${win}</b>${top ? ' takes first place' : ` passed ${lost}`}</span>` : on ? html`<button class="nm" key=${on} onClick=${() => open(on)}><i style=${`background:${R.find((x) => x.n === on).c}`}></i>${on}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : html`<span class="sub">Tap a channel to follow its line</span>`}</div>`}</div>`;
   }
 }
 
@@ -471,7 +493,7 @@ class Live extends Component {
   componentDidUpdate(p) { if (p.id !== this.props.id) { LIVE[this.props.id] = this.props.n; this.setState({ v: this.props.n }); } if (p.n !== this.props.n || p.id !== this.props.id) this.plan(); }
   componentWillUnmount() { clearTimeout(this.t); }
   plan() {
-    clearTimeout(this.t); const { id, n } = this.props, go = (v) => { LIVE[id] = v; this.setState({ v }); }; if (this.state.v >= n || document.hidden) { if (this.state.v !== n) go(n); return; }
+    clearTimeout(this.t); const { id, n } = this.props, go = (v) => { LIVE[id] = v; this.setState({ v }); if (this.props.on) this.props.on(); }; if (this.state.v >= n || document.hidden) { if (this.state.v !== n) go(n); return; }
     const end = Date.now() + 100000, step = () => { const left = n - this.state.v; if (left <= 0) return; const t = end - Date.now(), gap = Math.max(1500, Math.min(16000, t / left)) * (.6 + Math.random() * .8); if (t < 1500) return go(n);
       this.t = setTimeout(() => { go(Math.min(n, this.state.v + Math.max(1, Math.round((n - this.state.v) * Math.min(1, gap / t))))); step(); }, gap); }; step();
   }
@@ -777,7 +799,8 @@ kseg(a, b, ch) {
         ${this.x('log', null, 'What happened', d.log[0] ? `${time(d.log[0].at)}, ${say(d.log[0])[0].toLowerCase()}` : 'Nothing yet', this.log(d.log.slice(0, 24), d))}
         ${HOSTED && html`<p class="foot">Version ${VER}${d.role === 'view' ? '. View only' : ''}</p>`}</div></div>`;
   }
-  lines(per, hk = '') { const x = this.need2('lines', '/api/lines', 120); if (!x || !x[per + hk]) return html`<div style="height:262px"></div>`; const q = x[per + hk]; return html`<${Lines} key=${per + hk} at=${q.at} kind=${q.kind} rows=${Object.entries(q.ch).map(([n, v]) => ({ n, v: v[0], c: tint(n), av: this.av(n) }))} open=${(n) => this.open('ch:' + n)}/>`; }
+  lines(per, hk = '') { const x = this.need2('lines', '/api/lines', 120); if (!x || !x[per + hk]) return html`<div style="height:262px"></div>`; const q = x[per + hk], al = x['all' + hk] || q, C = this.state.d.yt.channels, fresh = q.at.length > 1 && (per === 'all' || q.kind === 'count'), f = { '': 'views', long: 'long_views', short: 'short_views' }[hk], end = (n, V) => { const c = C[n], v = V[V.length - 1], A = al.ch[n] && al.ch[n][0]; if (!fresh || !c || c[f] == null) return V; const z = per === 'all' ? c[f] : A ? v + Math.max(0, c[f] - A[A.length - 1]) : v; return [...V, Math.max(0, z)]; };
+    return html`<${Lines} key=${per + hk} id=${'c' + per + hk} at=${fresh ? [...q.at, Math.max(q.at[q.at.length - 1] + 1, Date.now() / 1000 - (this.skew || 0))] : q.at} kind=${q.kind} rows=${Object.entries(q.ch).map(([n, v]) => ({ n, v: end(n, v[0]), c: tint(n), av: this.av(n) }))} open=${(n) => this.open('ch:' + n)}/>`; }
   needs(d) {
     const P = d.posting, L = [], ro = d.role === 'view', add = (c, t, u, act, label) => L.push({ c, t, u, act, label }), ok = d.videos.filter((v) => v.group === 'review'), er = Object.values(d.yt.channels).map((x) => x.error || ''), api = er.filter((e) => e.includes('Analytics API')).length, re = er.filter((e) => /Connect this channel again|sign-in expired/.test(e)).length;
     if (!d.on) add('failed', 'The factory is stopped', 'Nothing new gets made.', () => this.do({ do: 'start' }), 'Start');
