@@ -234,13 +234,16 @@ img.th,.dc img.th,.deck .dc img.th,.vc img.th,.im img.th,.pile img.th{transform:
 @media(max-width:350px){.cr button>b,.cr .roll{font-size:36px}}
 @media(min-width:900px){.rlw,.cr{width:100%;margin-inline:0}.rl0{border-radius:22px 22px 0 0}.cr{border-radius:0 0 22px 22px;overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.hl i{animation:none}}
+
+/* 1.9.6: drawn hosts on the channel cards: the face stays clear of the name */
+.tile img.av{object-position:50% 50%;transform:translate3d(0,-15%,0) scale(1.04)!important}
 .glow{position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;background:radial-gradient(34vmax 30vmax at 20% 22%,#2b50ffc4,transparent 70%),radial-gradient(30vmax 26vmax at 88% 34%,#ff2f9ea3,transparent 70%),radial-gradient(32vmax 28vmax at 30% 80%,#00c2dd80,transparent 70%),#000}
 </style></head><body><div id="app"></div><script src="preact.js"></script>
 <script>
 const { html, render, Component } = htmPreact;
 const G = { waiting: 'Waiting', voice: 'Recording', render: 'Rendering', finish: 'Finishing', failed: 'Stuck', review: 'Needs your OK', ready: 'Ready to post', scheduled: 'Scheduled', live: 'Live', held: 'On hold' };
 const W = { voice: 'Voices', render: 'Pictures', finish: 'Finish' }, STEP = { voice: 'Recording the lines', check: 'Checking the timing', bg: 'Preparing backgrounds', build: 'Mixing the sound', render: 'Drawing the pictures', qa: 'Checking for glitches', shorts: 'Cutting the Shorts', deliver: 'Saving to your output folder' };
-const VER = '1.9.5', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
+const VER = '1.9.6', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
 const CAP = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null, PC = !CAP && ['localhost', '127.0.0.1'].includes(location.hostname), HOSTED = !!CAP || /\.github\.io$/.test(location.hostname);
 const plug = (n) => CAP && (CAP.Plugins[n] || CAP.registerPlugin(n)), DROID = !CAP && HOSTED && /android/i.test(navigator.userAgent), TUN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -640,7 +643,7 @@ class App extends Component {
   async api(p) { const r = await get(this.state.base + p, { headers: { Authorization: 'Bearer ' + ls.get('key') } }, 15000); if (!r.ok) throw 0; return r.json(); }
   // bigger pieces (the graph, one channel, the posting records) are fetched only when they are on screen
   need2(k, p, age = 60) { const M = this.M = this.M || {}, m = M[k] = M[k] || (k === 'lines' ? { v: (() => { try { return JSON.parse(localStorage.getItem('studio-lines')) || undefined; } catch {} })() } : {}); if (!m.busy && Date.now() - (m.at || 0) > age * 1000) { m.busy = 1; this.api(p).then((x) => { m.v = x; m.bad = 0; if (k === 'lines') try { localStorage.setItem('studio-lines', JSON.stringify(x)); } catch {} }).catch(() => { m.bad = 1; }).finally(() => { m.at = Date.now() - (m.bad ? Math.max(0, age * 1000 - 4000) : 0); m.busy = 0; this.forceUpdate(); }); } return m.v; }
-  av(c, cls = '') { const x = this.state.d.yt.channels[c]; return x && x.pic ? html`<${Pic} cls=${cls} k=${`pic/${slug(c)}/${x.pic}`} url=${() => this.url('pic/' + slug(c))}/>` : null; }
+  av(c, cls = '') { const x = this.state.d.yt.channels[c]; return x && x.pic ? html`<${Pic} cls=${cls} k=${`pic/${slug(c)}/${x.pic}`} url=${() => this.url('pic/' + slug(c)) + '&v=' + x.pic}/>` : null; }
   yt(v) { return v && v.full && v.tn > 0 ? ' yt' : ''; }
   img(v, tall) { return !tall && this.yt(v) ? html`<${Pic} cls="th" k=${`yt/${v.id}/${v.tn}`} url=${() => this.url('yt/' + v.id) + '&v=' + v.tn}/>` : v && v.full ? html`<${Pic} k=${`thumb/${v.id}/${Math.round(v.updated || 0)}`} url=${() => this.url('thumb/' + v.id)}/>` : null; }
 
