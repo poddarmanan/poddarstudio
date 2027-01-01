@@ -32,21 +32,25 @@ final class Look {
     private static final Pattern TUNNEL = Pattern.compile("https://[a-z0-9-]+\\.trycloudflare\\.com");
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("notify", Context.MODE_PRIVATE); }
 
-    /** True when the PC answered. */
-    static boolean run(Context c) {
+    static volatile HttpURLConnection open;          // the question that is waiting for an answer right now
+    static volatile long heard;                      // when the PC last answered
+
+    /** True when the PC answered. With wait, the PC holds the question until there is news (or that many seconds passed). */
+    static boolean run(Context c, int wait) {
         SharedPreferences p = prefs(c);
         String key = p.getString("key", ""), url = p.getString("url", "");
         if (key.isEmpty()) return true;
         int after = p.getInt("after", 0);
         try {
-            JSONObject j = TUNNEL.matcher(url).matches() ? notes(url, key, after) : null;
+            JSONObject j = TUNNEL.matcher(url).matches() ? notes(url, key, after, wait) : null;
             if (j == null) {
                 url = find(p.getString("topic", ""), key);
                 if (url == null) return false;
-                j = notes(url, key, after);
+                j = notes(url, key, after, 0);
                 if (j == null) return false;
                 p.edit().putString("url", url).apply();
             }
+            heard = System.currentTimeMillis();
             int last = j.optInt("last", after);
             if (after > 0 && last > after) {
                 JSONArray a = j.optJSONArray("notes");
@@ -64,8 +68,8 @@ final class Look {
         return p.getBoolean("k_" + k, true);
     }
 
-    private static JSONObject notes(String url, String key, int after) {
-        try { return new JSONObject(get(url + "/api/notes?after=" + after, key)); } catch (Exception e) { return null; }
+    private static JSONObject notes(String url, String key, int after, int wait) {
+        try { return new JSONObject(get(url + "/api/notes?after=" + after + (wait > 0 ? "&wait=" + wait : ""), key, wait)); } catch (Exception e) { return null; }
     }
 
     private static String find(String topic, String key) {
@@ -73,7 +77,7 @@ final class Look {
         String best = null; long at = 0;
         try {
             Mac m = Mac.getInstance("HmacSHA256"); m.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            for (String l : get("https://ntfy.sh/" + topic + "/json?poll=1&since=12h", null).split("\n")) {
+            for (String l : get("https://ntfy.sh/" + topic + "/json?poll=1&since=12h", null, 0).split("\n")) {
                 try {
                     JSONObject x = new JSONObject(new JSONObject(l).getString("message")); String u = x.getString("url"); long t = x.getLong("at");
                     if (t <= at || !TUNNEL.matcher(u).matches()) continue;
@@ -87,16 +91,17 @@ final class Look {
         return best;
     }
 
-    private static String get(String u, String key) throws Exception {
+    private static String get(String u, String key, int wait) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
-        h.setConnectTimeout(12000); h.setReadTimeout(15000); h.setInstanceFollowRedirects(false);
+        h.setConnectTimeout(12000); h.setReadTimeout(15000 + wait * 1000); h.setInstanceFollowRedirects(false);
         if (key != null) h.setRequestProperty("Authorization", "Bearer " + key);
+        if (wait > 0) open = h;
         try {
             if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
             InputStream in = h.getInputStream(); ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
             while ((n = in.read(b)) > 0 && o.size() < 2000000) o.write(b, 0, n);
             return o.toString("UTF-8");
-        } finally { h.disconnect(); }
+        } finally { if (open == h) open = null; h.disconnect(); }
     }
 
     static boolean allowed(Context c) {

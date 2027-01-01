@@ -7,7 +7,7 @@ import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
 
-/** Android wakes this about every 15 minutes, also after a restart of the phone. It takes a second or two. */
+/** The safety net: about every 15 minutes it makes sure that the live connection (LiveService) is there, and looks itself if it is not. */
 public class LookJob extends JobService {
     private static final int ID = 2701;
     static void plan(Context c) {
@@ -17,7 +17,7 @@ public class LookJob extends JobService {
     }
     @Override
     public boolean onStartJob(JobParameters p) {
-        new Thread(() -> { Look.run(getApplicationContext()); jobFinished(p, false); }).start();
+        new Thread(() -> { Context c = getApplicationContext(); if (System.currentTimeMillis() - Look.heard > 4 * 60000L) { LiveService.start(c); LiveService.kick(); Look.run(c, 0); } jobFinished(p, false); }).start();
         return true;
     }
     @Override
