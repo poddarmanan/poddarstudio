@@ -31,6 +31,9 @@
 
         </activity>
 
+        <!-- looks for news from the PC about every 15 minutes -->
+        <service android:name=".LookJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+
         <receiver android:name=".UpdateReceiver" android:exported="false" />
 
         <provider
@@ -48,6 +51,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- the app updates itself from GitHub (silent on Android 12+ once it installed itself) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
