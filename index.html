@@ -325,7 +325,7 @@ nav{grid-template-columns:repeat(5,1fr)!important}nav .drop{width:calc((100% - 1
 const { html, render, Component } = htmPreact;
 const G = { waiting: 'Waiting', voice: 'Recording', render: 'Rendering', finish: 'Finishing', failed: 'Stuck', review: 'Needs your OK', ready: 'Ready to post', scheduled: 'Scheduled', live: 'Live', held: 'On hold' };
 const W = { voice: 'Voices', render: 'Pictures', finish: 'Finish' }, STEP = { voice: 'Recording the lines', check: 'Checking the timing', bg: 'Preparing backgrounds', build: 'Mixing the sound', render: 'Drawing the pictures', qa: 'Checking for glitches', shorts: 'Cutting the Shorts', deliver: 'Saving to your output folder' };
-const VER = '2.2.1', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
+const VER = '2.2.2', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
 const CAP = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null, PC = !CAP && ['localhost', '127.0.0.1'].includes(location.hostname), HOSTED = !!CAP || /\.github\.io$/.test(location.hostname);
 const plug = (n) => CAP && (CAP.Plugins[n] || CAP.registerPlugin(n)), DROID = !CAP && HOSTED && /android/i.test(navigator.userAgent), TUN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -641,7 +641,7 @@ class Player extends Component {
 
 // ---------------------------------------------------------------- 2.0: the topic room
 const LK = 'M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7.500a1 1 0 0 1 1-1z', hk2 = (c) => `--k:${tint(c)}`, SITES = { yt: 'YouTube', ig: 'Instagram', tt: 'TikTok', fb: 'Facebook', x: 'X', rd: 'Reddit', web: 'Web', news: 'News' };
-const DS = { queued: 'Waiting for the writer', writing: 'Being written', review: 'Ready to read', fix: 'Going back to the writer', made: 'Approved, in production', failed: 'Got stuck' };
+const DS = { queued: 'Waiting for the writer', writing: 'Being written', review: 'Ready to read', fix: 'In line to be rewritten', made: 'Approved, in production', failed: 'Got stuck' };
 class Room extends Component {
   constructor(p) { super(p); this.state = { c: 0, i: 0, fl: 0, seg: p.app.state.rseg || 'pick' }; }
   get() { const A = this.props.app, r = this.props.d.room || {}, M = A.M = A.M || {}; if (M.room && r.rev !== this.rev) M.room.at = 0; this.rev = r.rev; return A.need2('room', '/api/room', 45); }
@@ -696,10 +696,10 @@ class Room extends Component {
   }
   deskPage(x) {
     const A = this.props.app, D = x.desk, R = D.filter((v) => v.state === 'review'), O = D.filter((v) => v.state !== 'review');
-    const P = [['read', 'To read', R.length], ['line', 'In line', O.length], ['who', 'Writer', 0]], on = this.state.pane || (x.writer && x.writer.signed === false && x.writer.installed ? 'who' : R.length || !O.length ? 'read' : 'line'), tall = innerHeight > 800;
+    const P = [['read', 'To read', R.length], ['line', 'In line', O.length], ['who', 'Writer', 0]], on = this.state.pane = this.state.pane || (x.writer && x.writer.signed === false && x.writer.installed ? 'who' : R.length || !O.length ? 'read' : 'line'), tall = innerHeight > 800;
     return html`<div class="sg3" role="group" aria-label="Scripts">${P.map(([k, t, n]) => html`<button aria-pressed=${on === k} onClick=${() => { buzz(6); this.setState({ pane: k }); }}>${t}${n ? html`<b>${n}</b>` : ''}</button>`)}</div>
       ${on === 'who' ? this.writer(x) : on === 'read' ? (R.length ? html`<${Book} key="r" L=${R} per=${tall ? 3 : 2} item=${(v) => html`<button class="pa" style=${hk2(v.channel)} key=${v.id} onClick=${() => A.open('sc:' + v.id)}><span>${v.channel}</span><h3>${v.title}</h3><span>Read it, then approve or send it back</span></button>`}/>` : html`<div class="s note"><b>Nothing to read</b>Scripts for your five channels land here. Nothing gets made until you approve it.</div>`)
-        : O.length ? html`<${Book} key="l" L=${O.slice(0, 60)} per=${tall ? 6 : 5} cls="ln5" item=${(v) => { const go = v.state === 'made' || v.state === 'fix'; return html`<button class="need" key=${v.id} style=${hk2(v.channel) + ';--c:var(--k)'} disabled=${!go && v.state !== 'failed'} onClick=${() => v.state === 'failed' ? A.do({ do: 's_again', id: v.id }).then(() => this.fresh()) : A.open('sc:' + v.id)}><i></i><span><strong>${v.title || 'Finding a topic'}</strong><span class="sub">${v.channel}. ${DS[v.state] || v.state}${v.state === 'failed' ? `: ${v.error}. Tap to try again` : ''}</span></span></button>`; }}/>` : html`<div class="s note"><b>The line is empty</b>Pick topics and the writer starts.</div>`}`;
+        : O.length ? html`<${Book} key="l" L=${O.slice(0, 60)} per=${tall ? 6 : 5} cls="ln5" item=${(v) => { const go = v.state !== 'failed'; return html`<button class="need" key=${v.id} style=${hk2(v.channel) + ';--c:var(--k)'} disabled=${!go && v.state !== 'failed'} onClick=${() => v.state === 'failed' ? A.do({ do: 's_again', id: v.id }).then(() => this.fresh()) : A.open('sc:' + v.id)}><i></i><span><strong>${v.title || 'Finding a topic'}</strong><span class="sub">${v.channel}. ${DS[v.state] || v.state}${v.state === 'failed' ? `: ${v.error}. Tap to try again` : ''}</span></span></button>`; }}/>` : html`<div class="s note"><b>The line is empty</b>Pick topics and the writer starts.</div>`}`;
   }
   render({ app: A, d }, s) {
     const x = this.get(), r = d.room || {}, set = (seg) => { buzz(7); A.state.rseg = seg; this.setState({ seg }); };
@@ -711,9 +711,12 @@ class Room extends Component {
 // one script, as it will be spoken. Tap a line to write next to it
 class Script extends Component {
   constructor() { super(); this.state = { N: {}, at: 0, all: '', ask: 0, p: 0, n: 1 }; }
-  async send(ok) { const A = this.props.app, id = this.props.id, N = Object.fromEntries(Object.entries(this.state.N).filter(([, t]) => t.trim())); this.setState({ busy: 1 }); const r = await A.do(ok ? { do: 's_ok', id } : { do: 's_fix', id, text: this.state.all, lines: N }); if (A.M && A.M.room) A.M.room.at = 0; if (A.M) delete A.M['sc' + id]; if (r) { buzz(ok ? [20, 40, 70] : 15); A.close(); } else this.setState({ busy: 0 }); }
+  async send(ok) { const A = this.props.app, id = this.props.id, N = Object.fromEntries(Object.entries(this.state.N).filter(([, t]) => t.trim())); this.setState({ busy: 1 }); const r = await A.do(ok ? { do: 's_ok', id } : { do: 's_fix', id, text: this.state.all, lines: N }); if (A.M && A.M.room) A.M.room.at = 0;  if (r) { buzz(ok ? [20, 40, 70] : 15); A.close(); } else this.setState({ busy: 0 }); }
   render({ app: A, id, d }, s) {
-    const x = A.need2('sc' + id, '/api/script/' + id, 300); if (!x) return html`<div class="sc"><h2>Opening</h2><p class="sub">${(A.M['sc' + id] || {}).bad ? 'The PC could not open this script.' : 'Getting the script from the PC.'}</p></div>`;
+    // one script, one version: it is fetched again only when the PC says it was written anew; while a connection is down the page keeps what it has
+    const M = A.M || {}, q = ((M.room && M.room.v && M.room.v.desk) || []).find((t) => t.id === id) || {}, key = 'sc' + id + '/' + (q.state || '') + (q.upd || ''), y = A.need2(key, '/api/script/' + id, 300); if (y) this.have = y; const x = y || this.have;
+    if (x && x.wait) return html`<div class="bok" style=${hk2(x.channel)}><span></span><div class="cv" style="padding:0 var(--pad)"><span class="tag" style="--c:var(--k)">${x.channel}</span><h2 class=${(x.title || '').length > 44 ? 'lt' : ''}>${x.title || 'Finding a topic'}</h2><p>${x.state === 'writing' ? 'The writer is working on this one right now.' : x.state === 'failed' ? 'The writer got stuck here. Tap it in the list to try again.' : 'This one is in line for the writer.'}</p>${x.note && html`<p class="sub">Being changed: ${x.note.split('. ')[0]}.</p>`}<p class="sub">You get a notification when it is ready to read.</p></div><span></span></div>`;
+    if (!x) return html`<div class="sc"><h2>Opening</h2><p class="sub">${(M[key] || {}).bad ? 'The PC could not open this script.' : 'Getting the script from the PC.'}</p></div>`;
     const n = Object.values(s.N).filter((t) => t.trim()).length, rv = x.state === 'review' && d.role !== 'view', nm = (w) => w === 'nar' ? 'Narrator' : w[0].toUpperCase() + w.slice(1), J = [['a', 'Script'], x.shorts.length && ['b', 'Shorts'], x.sources.length && ['c', 'Facts'], rv && ['d', 'Note']].filter(Boolean), L = x.lines.find((l) => l.i === s.at);
     return html`<div class="bok" style=${hk2(x.channel)}><div class="bt" role="group" aria-label="Parts">${J.map(([k, t]) => html`<button aria-pressed=${(s.sec || 'a') === k} onClick=${() => this.jump(k)}>${t}</button>`)}</div>
       <div class="bv" ref=${(e) => { this.v = e; }} onPointerDown=${(e) => this.drag(e)} onClickCapture=${(e) => { if (this.moved) { e.stopPropagation(); e.preventDefault(); } }}><div class="bc" ref=${(e) => { this.c = e; }}>
@@ -775,7 +778,7 @@ class Book extends Component {
   constructor() { super(); this.state = { p: 0, far: 3 }; }
   go(x) { const e = this.el; if (e) e.scrollTo({ left: x * (e.clientWidth - 2 * parseFloat(getComputedStyle(e).paddingLeft) + 12), behavior: CALM ? 'auto' : 'smooth' }); }
   render({ L, per, item, cls }, { p, far }) {
-    const n = Math.ceil(L.length / per); return html`<div><div class=${'bk2 ' + (cls || '')} ref=${(e) => { this.el = e; }} onScroll=${(e) => { const t = e.currentTarget, x = Math.round(t.scrollLeft / (t.scrollWidth / Math.max(1, Math.min(n, far)))); if (x !== this.state.p) this.setState({ p: x, far: Math.max(far, x + 3) }); }}>${Array.from({ length: Math.min(n, far) }, (_, i) => html`<div key=${i}>${L.slice(i * per, i * per + per).map(item)}</div>`)}</div>
+    const n = Math.ceil(L.length / per); if (p > n - 1) p = Math.max(0, n - 1); return html`<div><div class=${'bk2 ' + (cls || '')} ref=${(e) => { this.el = e; }} onScroll=${(e) => { const t = e.currentTarget, x = Math.round(t.scrollLeft / (t.scrollWidth / Math.max(1, Math.min(n, far)))); if (x !== this.state.p) this.setState({ p: x, far: Math.max(far, x + 3) }); }}>${Array.from({ length: Math.min(n, far) }, (_, i) => html`<div key=${i}>${L.slice(i * per, i * per + per).map(item)}</div>`)}</div>
       ${n > 1 && html`<div class="bkn"><button class="b" aria-label="Page back" disabled=${!p} onClick=${() => this.go(p - 1)}>${I('M15 5l-7 7 7 7')}</button><span>${p + 1} of ${n}</span><button class="b" aria-label="Next page" disabled=${p >= n - 1} onClick=${() => this.go(p + 1)}>${I('M9 5l7 7-7 7')}</button></div>`}</div>`;
   }
 }
