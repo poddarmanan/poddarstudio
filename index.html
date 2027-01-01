@@ -313,6 +313,7 @@ nav{grid-template-columns:repeat(5,1fr)!important}nav .drop{width:calc((100% - 1
 .bk2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:2px var(--pad) 12px;scroll-padding:var(--pad);overscroll-behavior-x:contain}.bk2::-webkit-scrollbar{display:none}.bk2>div{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:8px;align-content:start}.bk2.gr>div{grid-template-columns:repeat(3,1fr)}.bk2.gr .vc{width:auto!important}
 .bkn{display:flex;align-items:center;justify-content:center;gap:14px;font:900 17px/1 Big}.bkn .b{min-height:42px;width:56px;padding:0}.bkn .b svg{width:20px;height:20px}
 .rs{grid-template-columns:1.1fr 1fr 1fr;gap:6px}.rs button{padding:10px 12px}.rs b{font-size:21px;white-space:nowrap}.rs small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.rd.w{width:auto;min-height:0;gap:5px}@media(max-width:899px){main:has(.rm){height:100dvh;padding-bottom:0!important;overflow:hidden}.rm .stg{height:clamp(236px,calc(100dvh - 482px - var(--sat) - var(--sab)),440px)}}
+.page.pg{content-visibility:auto;contain-intrinsic-size:100vw 620px}
 .sg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:#ffffff14;margin:11px 0 12px}.sg3 button{min-height:42px;border-radius:99px;font:750 15px Txt;color:var(--dim);display:flex;align-items:center;justify-content:center;gap:7px}.sg3 [aria-pressed=true]{background:#fff;color:#000}.sg3 b{font:900 16px/1 Big;background:var(--hot,#ff8a3c);color:#000;border-radius:99px;padding:3px 7px}.ln5>div{gap:0!important;background:#ffffff12;border-radius:26px;padding:4px 18px!important}.ln5 .need strong,.ln5 .need .sub{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.bk2 .pa+.pa{margin-top:4px}.bk2 .pa h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bok{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:radial-gradient(110% 340px at 80% 0,color-mix(in srgb,var(--k) 55%,#000),#050508 90%)}.bt{display:flex;gap:4px;margin:calc(12px + var(--sat)) var(--pad) 8px 118px;padding:4px;border-radius:99px;background:#0007;min-height:48px}.bt button{flex:1;border-radius:99px;font:750 13.5px Txt;letter-spacing:-.01em;color:#d6d6e0;min-height:40px}.bt [aria-pressed=true]{background:#fff;color:#000}
 .bv{min-height:0;overflow:hidden;touch-action:none;padding:6px 0 4px}.bc{height:100%;margin:0 var(--pad);column-width:100vw;columns:1;column-count:auto;column-width:calc(min(100vw,680px) - 2*var(--pad));column-gap:calc(2*var(--pad));column-fill:auto;transition:transform .38s var(--out);will-change:transform}.bc.hold{transition:none}.bc>*{margin:0 0 9px;break-inside:avoid}.bc h3{font-size:30px;color:var(--k);break-after:avoid;padding-top:10px}.bc h3.nw{break-before:column;padding-top:0}.bc .ln2.nar{margin-bottom:5px}.bc .nt{margin:-4px 0 9px 12px}.bc .src{font-size:14.5px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}.bc textarea{width:100%;height:min(300px,40dvh);resize:none}
@@ -325,7 +326,7 @@ nav{grid-template-columns:repeat(5,1fr)!important}nav .drop{width:calc((100% - 1
 const { html, render, Component } = htmPreact;
 const G = { waiting: 'Waiting', voice: 'Recording', render: 'Rendering', finish: 'Finishing', failed: 'Stuck', review: 'Needs your OK', ready: 'Ready to post', scheduled: 'Scheduled', live: 'Live', held: 'On hold' };
 const W = { voice: 'Voices', render: 'Pictures', finish: 'Finish' }, STEP = { voice: 'Recording the lines', check: 'Checking the timing', bg: 'Preparing backgrounds', build: 'Mixing the sound', render: 'Drawing the pictures', qa: 'Checking for glitches', shorts: 'Cutting the Shorts', deliver: 'Saving to your output folder' };
-const VER = '2.2.2', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
+const VER = '2.2.3', SITE = 'https://poddarmanan.github.io/poddarstudio/', FEED = 'https://raw.githubusercontent.com/poddarmanan/poddarstudio/main/';
 const CAP = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null, PC = !CAP && ['localhost', '127.0.0.1'].includes(location.hostname), HOSTED = !!CAP || /\.github\.io$/.test(location.hostname);
 const plug = (n) => CAP && (CAP.Plugins[n] || CAP.registerPlugin(n)), DROID = !CAP && HOSTED && /android/i.test(navigator.userAgent), TUN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => String(v).split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -408,7 +409,7 @@ class Reel extends Component {
   shouldComponentUpdate(p, s) { return s !== this.state || JSON.stringify(p.F) !== JSON.stringify(this.props.F); }
   componentDidUpdate(p) { if (!this.W || this.held) return; if (p.F[0].w.length !== this.props.F[0].w.length) return this.go(1); const w = this.word(); this.W.forEach((x, i) => { if (x.g !== w[i] && x.m !== 'free') this.drop(i, w[i]); }); }
   async go(first) {
-    try { await document.fonts.load('900 100px Big', 'MANAN 0123'); } catch {} const c = this.c; if (!c || this.off) return; const n = this.n(), Wd = c.parentNode.clientWidth, H = Math.round(Math.min(230, Math.max(176, Wd * .56))), q = Math.min(2.5, devicePixelRatio || 2), w = Wd / n;
+    try { await document.fonts.load('900 100px Big', 'MANAN 0123'); } catch {} const c = this.c; if (!c || this.off) return; const n = this.n(), Wd = c.parentNode.clientWidth, H = Math.round(Math.min(230, Math.max(176, Wd * .56))), q = Math.min(1.75, devicePixelRatio || 2), w = Wd / n;
     const t = document.createElement('canvas'), x = t.getContext('2d'); x.font = '900 100px Big'; const wide = Math.max(...[...this.props.F[0].w.toUpperCase(), '0', 'N'].map((k) => x.measureText(k).width)), z = Math.min(H * .56, 100 * (w - 10) / wide), ch = z * 1.06, cw = Math.ceil(w * q), cH = Math.ceil(ch * q); this.ch = ch; this.w = w;
     c.style.height = H + 'px'; c.width = Math.round(Wd * q); c.height = Math.round(H * q); t.width = cw * 8; t.height = cH * 6; x.font = `900 ${z * q}px Big`; x.textAlign = 'center'; x.fillStyle = '#fff'; const m = x.measureText('N'), up = m.actualBoundingBoxAscent; [...GL].forEach((k, i) => { const a = x.measureText(k).width, f = Math.min(1, (cw - 6 * q) / a); x.save(); x.beginPath(); x.rect(i % 8 * cw, Math.floor(i / 8) * cH + 1, cw, cH - 2); x.clip(); x.translate((i % 8 + .5) * cw, Math.floor(i / 8) * cH + (cH + up) / 2 - (k === ',' ? cH * .05 : 0)); x.scale(f, 1); x.fillText(k, 0, 0); x.restore(); });
     if (!this.W || this.W.length !== n) { const a = this.word(); this.W = [...a].map((g, i) => ({ p: 0, v: 0, m: '', g, h: 0, i })); this.D = new Uint8Array(8 * 64 * 4); for (let i = 0; i < 8; i++) for (let k = 0; k < 64; k++) this.put(i, k, k ? 'ABCDEFGHIJKLMNOPRSTUVWXYZ'[Math.floor(Math.random() * 25)] : a[i] || ' '); }
@@ -419,7 +420,7 @@ class Reel extends Component {
         float ha(float x){return fract(sin(x*91.7)*4375.5);}
         float gl(float i,float c,float x){float id=floor(c+.5),y=.5-(c-id);float g=floor(texture2D(d,vec2((i+.5)/8.,(mod(id,64.)+.5)/64.)).r*255.+.5);vec2 o=vec2(mod(g,8.),floor(g/8.));return texture2D(s,(o+vec2(clamp(x,.01,.99),clamp(y,.01,.99)))/vec2(8.,6.)).a;}
         void main(){vec2 f=vec2(gl_FragCoord.x,z.y-gl_FragCoord.y);float cw=z.x/n,i=min(n-1.,floor(f.x/cw)),x=fract(f.x/cw),Y=f.y-z.y*.5,R=z.y*.515;vec4 q=vec4(0.);for(int j=0;j<8;j++)if(float(j)==i)q=w[j];
-          float a=asin(clamp(Y/R,-1.,1.)),c=cos(a),A=a*R/ch,p=q.x-A,b=q.y,l=0.,up=0.;float jt=ha(f.x*.013+f.y*1.37);for(int j=0;j<16;j++){float o=((float(j)+jt)/16.-.5)*b;l+=gl(i,p+o,x);}l/=16.;up=gl(i,p+1.6/ch,x)-gl(i,p-1.6/ch,x);
+          float a=asin(clamp(Y/R,-1.,1.)),c=cos(a),A=a*R/ch,p=q.x-A,b=q.y,l=0.,up=0.;float jt=ha(f.x*.013+f.y*1.37);if(b<.02)l=gl(i,p,x);else{for(int j=0;j<8;j++){float o=((float(j)+jt)/8.-.5)*b;l+=gl(i,p+o,x);}l/=8.;}up=gl(i,p+1.6/ch,x)-gl(i,p-1.6/ch,x);
           float bl=clamp(b*2.2,0.,1.),mid=1.-smoothstep(.40,.62,abs(A)),ed=min(x,1.-x)*cw;
           vec2 lp=(f/z-L)*vec2(1.,z.y/z.x*1.5);float li=exp(-dot(lp,lp)*5.5);
           vec3 body=vec3(.052,.052,.062)*(.35+1.1*c)+vec3(.085)*pow(max(0.,cos(a+.75)),14.)+vec3(.10)*li*c;
@@ -435,7 +436,7 @@ class Reel extends Component {
     }
     const set = (u, f) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, this.X[u]); [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach((y) => g.texParameteri(g.TEXTURE_2D, y, f)); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach((y) => g.texParameteri(g.TEXTURE_2D, y, g.CLAMP_TO_EDGE)); };
     set(0, g.LINEAR); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, t); set(1, g.NEAREST); this.nd = 1; g.viewport(0, 0, c.width, c.height); g.uniform1i(this.U.s, 0); g.uniform1i(this.U.d, 1); g.uniform2f(this.U.z, c.width, c.height); g.uniform1f(this.U.n, n); g.uniform1f(this.U.ch, ch * q);
-    if (first && !CALM) { this.W.forEach((x, i) => { x.v = 24 + i * 2; x.m = 'free'; }); this.e = .8; this.land(420); } this.wake(); c.parentNode.classList.add('on');
+    if (first && !CALM && !window.SPUN) { window.SPUN = 1; this.W.forEach((x, i) => { x.v = 24 + i * 2; x.m = 'free'; }); this.e = .8; this.land(420); } this.wake(); c.parentNode.classList.add('on');
   }
   put(i, k, ch) { const o = ((k % 64 + 64) % 64 * 8 + i) * 4; this.D[o] = Math.max(0, GL.indexOf(ch)); this.D[o + 3] = 255; this.nd = 1; }
   // wheel i stops on a letter: it arrives at the speed it has, bites, and rings a little
@@ -730,14 +731,14 @@ class Script extends Component {
       ${rv && L && html`<div class="cmp" onClick=${(e) => e.target === e.currentTarget && this.setState({ at: 0 })}><div><p>${L.say}</p><textarea aria-label="What should change here" placeholder="What should change here?" value=${s.N[L.i] || ''} ref=${(e) => { if (e && !e.did) { e.did = 1; e.focus({ preventScroll: true }); } }} onInput=${(e) => this.setState({ N: { ...s.N, [L.i]: e.target.value } })}></textarea><button class="b go" onClick=${() => this.setState({ at: 0 })}>Done</button></div></div>`}</div>`;
   }
   // pages come from the browser's own columns: one column is one screen
-  step() { return this.v ? this.v.clientWidth : 1; }
-  measure() { const c = this.c; if (!c) return; const n = Math.max(1, Math.round(c.scrollWidth / this.step())); if (n !== this.state.n) this.setState({ n, p: Math.min(this.state.p, n - 1) }); this.put(this.state.p); }
+  step() { return (this.v && this.v.clientWidth) || 0; }
+  measure() { const c = this.c, w = this.step(); if (this.v && this.v !== this.seen && window.ResizeObserver) { this.seen = this.v; this.ro && this.ro.disconnect(); this.ro = new ResizeObserver(() => this.measure()); this.ro.observe(this.v); } if (!c || w < 40) return; const n = Math.max(1, Math.min(400, Math.round(c.scrollWidth / w) || 1)); if (n !== this.state.n) this.setState({ n, p: Math.min(this.state.p, n - 1) }); this.put(this.state.p); }
   componentDidMount() { this.rz = () => this.measure(); addEventListener('resize', this.rz); this.measure(); document.fonts && document.fonts.ready.then(this.rz); }
   componentDidUpdate() { this.measure(); }
-  componentWillUnmount() { removeEventListener('resize', this.rz); }
+  componentWillUnmount() { removeEventListener('resize', this.rz); this.ro && this.ro.disconnect(); }
   put(p, dx = 0) { if (this.c && !this.held) this.c.style.transform = `translate3d(${-p * this.step() + dx}px,0,0)`; }
   at(e) { return Math.floor((e.getBoundingClientRect().left - this.c.getBoundingClientRect().left) / this.step() + .01); }
-  turn(p) { p = Math.max(0, Math.min(this.state.n - 1, p)); if (p !== this.state.p) buzz(5); let sec = 'a'; this.c.querySelectorAll('[data-j]').forEach((e) => { if (this.at(e) <= p) sec = e.dataset.j; }); this.setState({ p, sec }, () => this.put(p)); }
+  turn(p) { if (!this.step()) return; p = Math.max(0, Math.min(this.state.n - 1, p)); if (p !== this.state.p) buzz(5); let sec = 'a'; this.c.querySelectorAll('[data-j]').forEach((e) => { if (this.at(e) <= p) sec = e.dataset.j; }); this.setState({ p, sec }, () => this.put(p)); }
   jump(k) { const e = this.c.querySelector(`[data-j="${k}"]`); if (e) this.turn(this.at(e)); }
   drag(e) {
     if (e.button || e.target.tagName === 'TEXTAREA') return; const X = e.clientX, Y = e.clientY, T = Date.now(), v = this.v, p = this.state.p; let on = 0, dx = 0; this.moved = 0;
@@ -746,6 +747,8 @@ class Script extends Component {
     v.addEventListener('pointermove', mv); v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
   }
 }
+const NK = { mile: ['#ffdc3c', 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.500 4.500M17 6h3c0 3-1.500 4.500-3.500 4.500M12 14v4M8.500 20h7'], day: ['#8fb0ff', 'M5 19V11M10 19V5M15 19v-6M20 19V8'], topics: ['#ff8ad0', 'M9.500 18h5M10.500 21h3M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z'], script: ['#ffb36b', 'M7 3.500h7l4 4V20a.5.5 0 0 1-.5.5h-10.500zM14 3.500v4h4M9.500 12h5M9.500 15.500h5'], live: ['#3ee87f', 'M8 5.500v13l10.500-6.500z'], stop: ['#ff6b62', 'M12 7v6M12 16.500v.5M12 3.500l9 16H3z'], go: ['#3ee87f', 'M5 12.500l4.500 4.500L19 7.500'], ping: ['#3ee87f', 'M5 12.500l4.500 4.500L19 7.500'] };
+const PK = [['mile', 'Milestones', 'Views and subscribers, all channels, one channel or one video'], ['day', 'Daily summary', 'Every evening at 9'], ['wait', 'Waiting for you', 'New topics and scripts to read'], ['stop', 'Problems', 'The factory stopped']];
 class Notes extends Component {
   async componentDidMount() { const A = this.props.app; if (CAP) try { this.setState({ n: await plug('Notify').info() }); } catch {} setTimeout(() => { ls.set('seen', String((A.state.d || {}).note || 0)); A.forceUpdate(); }, 1200); this.was = +(ls.get('seen') || 0); }
   async sw(k) { const A = this.props.app, n = this.state.n, K = { ...n.kinds, [k]: !n.kinds[k] }; if (!n.allowed) { const r = await plug('Notify').allow(); if (!r.allowed) return A.say('Android blocked notifications for this app. Allow them in the phone\'s settings.', 1); } ls.set('kinds', JSON.stringify(K)); await A.tellPhone(1); this.setState({ n: { ...n, allowed: true, kinds: K } }); }
@@ -785,6 +788,12 @@ class Book extends Component {
 class App extends Component {
   constructor() { super(); this.state = { tab: 'now', d: null, err: '', f: 'all', q: '', base: ls.get('base') || '', ex: {}, ...(() => { try { const d = ls.get('key') && !/#./.test(location.hash) && JSON.parse(localStorage.getItem('studio-last')); return d && d.videos && Date.now() / 1000 - d.now < 864e2 ? { d } : {}; } catch { return {}; } })(), front: 0, sort: 'new', cs: 'name' }; }
   put(o) { return new Promise((r) => this.setState(o, r)); }
+  componentDidCatch(e) {
+    const t = String((e && e.stack) || e).slice(0, 400), n = this.oops = (this.oops || []).filter((x) => Date.now() - x < 20000).concat(Date.now()); this.shutting = 0; this.trail = []; try { dlg().close(); } catch {}
+    this.tellOops(t); if (n.length > 3) { if (Date.now() - +(ls.get('fresh') || 0) > 60000) { ls.set('fresh', String(Date.now())); location.reload(); } return; }
+    this.setState({ v: null, note: null, play: null, edit: null, sure: null, fab: 0, party: null, ...(n.length > 1 ? { tab: 'now', ex: {} } : {}) }); this.say('That page had a problem, so it was closed.', 1);
+  }
+  tellOops(t) { if (this.told2 === t || !ls.get('key')) return; this.told2 = t; get(this.state.base + '/api/oops', { method: 'POST', headers: { Authorization: 'Bearer ' + ls.get('key'), 'Content-Type': 'application/json' }, body: JSON.stringify({ t, tab: this.state.tab, v: String(this.state.v || ''), ver: typeof VER === 'undefined' ? '' : VER }) }, 9000).catch(() => {}); }
   say(text, bad, undo) { clearTimeout(this.tt); this.setState({ toast: { text, bad, undo } }); this.tt = setTimeout(() => this.setState({ toast: null }), bad ? 7000 : 4500); }
   async componentDidMount() {
     window.APP = this; this.last = Date.now(); if (this.pair(location.href)) history.replaceState(null, '', location.pathname);
@@ -875,9 +884,9 @@ class App extends Component {
   }
   async do(a, { ask, undo, quiet } = {}) {
     if (this.state.d && this.state.d.role === 'view') return this.say('This phone can look, but not change anything.', 1);
-    if (ask && !this.state.sure) return this.setState({ sure: { a, ask, undo }, toast: null, fab: 0 }); this.setState({ sure: null, busy: 1 }); let bad = 0;
+    if (ask && !this.state.sure) return this.setState({ sure: { a, ask, undo }, toast: null, fab: 0 }); this.setState({ sure: null, busy: 1 }); let bad = 0; const slow = setTimeout(() => this.say(this.fail ? 'The PC is offline for a moment. Still trying.' : 'Sending to the PC'), 900);
     try { const j = await (await get(this.state.base + '/api/do', { method: 'POST', headers: { Authorization: 'Bearer ' + ls.get('key'), 'Content-Type': 'application/json' }, body: JSON.stringify({ ...a, who: ls.get('who') || '' }) }, 15000)).json(); bad = !!j.error; if (bad || !quiet) this.say(j.error === 'key' ? 'This phone needs pairing again.' : j.error || j.ok, bad, bad ? null : undo); } catch { bad = 1; this.say('The PC did not answer, so nothing changed for certain. Check and try again.', 1); }
-    this.setState({ busy: 0 }); await this.load(); return !bad;
+    clearTimeout(slow); this.setState({ busy: 0 }); this.load(); return !bad;
   }
   async text(v) { this.setState({ edit: { id: v.id, wait: 1 } }); try { const j = await (await get(`${this.state.base}/api/text/${v.id}`, { headers: { Authorization: 'Bearer ' + ls.get('key') } })).json(); this.setState({ edit: { id: v.id, ...j } }); } catch { this.setState({ edit: null }); this.say('Could not load the text from the PC.', 1); } }
   async copy(t) { let ok = 1; try { await navigator.clipboard.writeText(t); } catch { const x = document.createElement('textarea'); x.value = t; (dlg().open ? dlg() : document.body).append(x); x.select(); try { ok = document.execCommand('copy'); } catch { ok = 0; } x.remove(); } this.say(ok ? 'Copied' : 'Your browser blocked copying. Select the text and copy it.', !ok); }
@@ -915,12 +924,12 @@ class App extends Component {
   async close(all) {
     const D = dlg(); if (this.shutting) return; if (window.PV && PV.state.fs) return PV.fs(0); if (this.state.fab) return this.setState({ fab: 0 }); if (this.state.note != null) return this.setState({ note: null }); const prev = (this.trail || []).pop();
     if (prev) { await this.put({ v: prev, play: null, edit: null, sure: null }); const c = D.querySelector('.scr'); if (c) c.scrollTop = 0; if (!CALM) this.enter2(D, null, 1); return; }
-    if (CALM) return D.close(); this.shutting = 1; const E = 'cubic-bezier(.3,.1,.2,1)', cov = D.querySelector('.cov'), im = cov && !cov.classList.contains('on') && cov.querySelector('img'), L = [], A = (e, f, o) => e && L.push(e.animate(f, { duration: 260, easing: E, fill: 'forwards', ...o })); D.querySelectorAll('.fly').forEach((e) => e.remove()); D.querySelectorAll('video').forEach((v) => v.pause());
+    if (CALM) return D.close(); this.shutting = 1; const L = []; try { const E = 'cubic-bezier(.3,.1,.2,1)', cov = D.querySelector('.cov'), im = cov && !cov.classList.contains('on') && cov.querySelector('img'), A = (e, f, o) => e && L.push(e.animate(f, { duration: 260, easing: E, fill: 'forwards', ...o })); D.querySelectorAll('.fly').forEach((e) => e.remove()); D.querySelectorAll('video').forEach((v) => v.pause());
     const card = [...document.querySelectorAll('[data-id]')].filter((e) => e.dataset.id === this.state.v && !D.contains(e)).map((e) => e.querySelector('img')).filter(Boolean).map((e) => this.box(e).getBoundingClientRect()).find((r) => r.width && r.bottom > 60 && r.top < innerHeight - 60 && r.right > 20 && r.left < innerWidth - 20), to = cov && (cov.querySelector('img.th') || cov).getBoundingClientRect();
-    if (im && im.naturalWidth > 1 && card && to.bottom > 80) { const f = this.fly(D, im.currentSrc || im.src, im.matches('.av,.th'), to); await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))); A(f, { transform: ['none', this.at(to, card)] }, { duration: 340 }); A(f, { opacity: [1, 0] }, { duration: 150, delay: 230, easing: 'linear' }); A(D.querySelector('.scr'), { opacity: [1, 0] }, { duration: 190, easing: 'ease-out' }); }
+    if (im && im.naturalWidth > 1 && card && to.bottom > 80) { const f = this.fly(D, im.currentSrc || im.src, im.matches('.av,.th'), to); await Promise.race([ago(120), new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)))]); A(f, { transform: ['none', this.at(to, card)] }, { duration: 340 }); A(f, { opacity: [1, 0] }, { duration: 150, delay: 230, easing: 'linear' }); A(D.querySelector('.scr'), { opacity: [1, 0] }, { duration: 190, easing: 'ease-out' }); }
     else A(D.querySelector('.scr'), { opacity: [1, 0], transform: ['none', 'translate3d(0,40px,0)'] }, { duration: 230 });
     for (const e of D.querySelectorAll('.nb,.fab')) A(e, { opacity: [1, 0] }, { duration: 130 });
-    await Promise.race([Promise.all(L.map((a) => a.finished)).catch(() => {}), ago(700)]); D.close(); D.querySelectorAll('.fly').forEach((e) => e.remove()); L.forEach((a) => a.cancel()); this.shutting = 0;
+    await Promise.race([Promise.all(L.map((a) => a.finished)).catch(() => {}), ago(700)]); } catch {} D.close(); D.querySelectorAll('.fly').forEach((e) => e.remove()); L.forEach((a) => a.cancel()); this.shutting = 0;
   }
   scroll(e) { const t = e.target; if (t.rq) return; t.rq = requestAnimationFrame(() => { t.rq = 0; const v = t.firstElementChild; if (!v || !v.classList.contains('cov')) return; const y = v.classList.contains('on') ? 0 : Math.max(0, Math.min(600, t.scrollTop)); v.style.transform = y ? `translate3d(0,${-.35 * y}px,0)` : ''; }); }
   // whose phone this is: picked once after pairing, kept on this phone only
@@ -1185,5 +1194,10 @@ kseg(a, b, ch) {
 }
 const t12 = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 if (PC) { const s = document.createElement('script'); s.src = 'qr.js'; document.head.append(s); }
-render(html`<${App}/>`, document.getElementById('app'));
+class Guard extends Component {
+  componentDidCatch(e) { const A = window.APP; try { A && A.tellOops(String((e && e.stack) || e).slice(0, 400)); } catch {} const n = this.n = (this.n || []).filter((x) => Date.now() - x < 15000).concat(Date.now()); if (n.length > 4) return; try { const D = dlg(); D && D.open && D.close(); } catch {} this.setState((s) => ({ k: (s.k || 0) + 1 })); }
+  render(_, s) { return html`<${App} key=${s.k || 0}/>`; }
+}
+addEventListener('error', (e) => { try { window.APP && e.error && APP.tellOops(String(e.error.stack || e.message).slice(0, 400)); } catch {} });
+render(html`<${Guard}/>`, document.getElementById('app'));
 </script></body></html>

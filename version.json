@@ -1,1 +1,1 @@
-{"v": "2.2.2", "code": 20202, "notes": "Scripts stay put: what is ready to read no longer changes or disappears"}
+{"v": "2.2.3", "code": 20203, "notes": "Fixed: the app no longer freezes or goes dead after opening the bell or a script"}
